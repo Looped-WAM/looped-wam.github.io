@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Looped-WAM is a compact World Action Model for robotic manipulation that uses weight-shared Transformer blocks and adaptive inference depth.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Looped-WAM is a compact 3.0B World Action Model for robotic manipulation using weight-shared Transformer loops and adaptive inference depth.">
+  <meta name="theme-color" content="#f5f3ee">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Looped-WAM | Efficient Robotic Manipulation">
-  <meta property="og:description" content="A compact World Action Model with weight-shared recurrence and adaptive inference depth.">
+  <meta property="og:title" content="Looped-WAM | Efficient Robotic Manipulation via Looped World Action Modeling">
+  <meta property="og:description" content="A compact 3.0B World Action Model with weight-shared recurrence, adaptive inference depth, and up to 9× training-free acceleration.">
   <meta name="citation_title" content="Looped-WAM: Efficient Robotic Manipulation via Looped World Action Modeling">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_arxiv_id" content="2611.36219">
   <meta name="citation_author" content="Jingpeng Yang">
   <meta name="citation_author" content="Yikun Wang">
   <meta name="citation_author" content="Panjun Liu">
@@ -18,56 +20,421 @@
   <meta name="citation_author" content="Wengang Zhou">
   <meta name="citation_author" content="Houqiang Li">
   <title>Looped-WAM | Efficient Robotic Manipulation</title>
-  <link rel="stylesheet" href="./assets/bulma.min.css">
-  <link rel="stylesheet" href="./style.css?v=resource-links-1">
-  <script src="./script.js?v=tower-playback-1" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=editorial-4">
+  <script defer src="./assets/vendor/chart.umd.min.js"></script>
+  <script defer src="./assets/vendor/chartjs-plugin-datalabels.min.js"></script>
+  <script src="./script.js?v=editorial-4" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </div>
+
+  <header class="site-header" id="site-header">
     <div class="shell header-inner">
-      <a class="wordmark" href="#top"><span aria-hidden="true">↻</span> Looped-WAM</a>
-      <nav aria-label="Sections">
-        <a href="#overview">Overview</a>
-        <a href="#method">Method</a>
-        <a href="#demos">Demos</a>
-        <a href="#results">Results</a>
-        <a href="#analysis">Analysis</a>
-        <a href="#citation">Citation</a>
+      <nav class="site-nav" aria-label="Primary sections">
+        <a href="#overview" data-nav="overview">Overview</a>
+        <a href="#method" data-nav="method">Method</a>
+        <a href="#demos" data-nav="demos">Demos</a>
+        <a href="#results" data-nav="results">Benchmarks</a>
+        <a href="#analysis" data-nav="analysis">Analysis</a>
+        <a href="#citation" data-nav="citation">Citation</a>
       </nav>
+
+      <div class="header-actions">
+        <a class="header-cta" href="./assets/looped-wam.pdf">
+          <span>Paper</span>
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+        </a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile sections" hidden>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#demos">Real-World Demos</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#analysis">Analysis &amp; Speedup</a>
+      <a href="#citation">Citation</a>
+    </nav>
   </header>
 
   <main id="main">
+    <!-- ================= HERO ================= -->
     <section class="hero">
-      <div class="hero-body">
-        <div class="container is-max-desktop">
-          <div class="columns is-centered">
-            <div class="column has-text-centered">
-              <h1 class="title is-1 publication-title">
-                <span class="publication-name">Looped-WAM<span class="visually-hidden">:</span></span>
-                <span class="publication-subtitle">
-                  <span>Efficient Robotic Manipulation via</span>
-                  <span>Looped World Action Modeling</span>
-                </span>
-              </h1>
-              <ul class="publication-authors authors" aria-label="Authors">
-                <li>Jingpeng Yang<sup>*</sup></li><li>Yikun Wang<sup>*</sup></li><li>Panjun Liu</li><li>Xinyao Zhuang</li>
-                <li>Weiye Xu</li><li>Jiajun Deng<sup>†</sup></li><li>Wengang Zhou<sup>†</sup></li><li>Houqiang Li</li>
-              </ul>
-              <p class="affiliation">University of Science and Technology of China</p>
-              <p class="author-notes">* Equal contribution <span aria-hidden="true">·</span> † Corresponding authors</p>
-              <p class="author-contact"><a href="mailto:yang.jp@mail.ustc.edu.cn">yang.jp@mail.ustc.edu.cn</a></p>
-    
-              <div class="column has-text-centered">
-                <div class="publication-links" role="group" aria-label="Project resources">
-                  <a class="publication-link publication-link-paper" href="./assets/looped-wam.pdf">Paper PDF <span aria-hidden="true">↗</span></a>
-                  <span class="publication-link publication-link-arxiv" id="arxiv-link">arXiv <small class="pending-label">Pending</small></span>
-                  <a class="publication-link publication-link-code" id="github-link" href="https://github.com/Looped-WAM/Looped-WAM">GitHub <span aria-hidden="true">↗</span></a>
-                  <a class="publication-link publication-link-model" id="huggingface-link" href="https://huggingface.co/flyflying/Looped-WAM">Hugging Face <span aria-hidden="true">↗</span></a>
-                  <a class="publication-link" href="#citation">BibTeX</a>
-                </div>
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="shell hero-inner">
+        <h1 class="publication-title">
+          <span class="publication-name">Looped-WAM<span class="visually-hidden">:</span></span>
+          <span class="publication-subtitle">Efficient Robotic Manipulation via Looped World Action Modeling</span>
+        </h1>
+
+        <ul class="authors" aria-label="Authors">
+          <li>Jingpeng Yang<sup>*</sup></li>
+          <li>Yikun Wang<sup>*</sup></li>
+          <li>Panjun Liu</li>
+          <li>Xinyao Zhuang</li>
+          <li>Weiye Xu</li>
+          <li>Jiajun Deng<sup>†</sup></li>
+          <li>Wengang Zhou<sup>†</sup></li>
+          <li>Houqiang Li</li>
+        </ul>
+
+        <div class="affiliation-block">
+          <p class="affiliation">University of Science and Technology of China</p>
+          <p class="author-notes">
+            <span><sup>*</sup> Equal contribution</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span><sup>†</sup> Corresponding authors</span>
+          </p>
+          <p class="author-email"><a href="mailto:yang.jp@mail.ustc.edu.cn">yang.jp@mail.ustc.edu.cn</a></p>
+        </div>
+
+        <div class="publication-links" role="group" aria-label="Project resources">
+          <a class="resource-btn resource-btn-primary" href="./assets/looped-wam.pdf">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 2.75h6.25L16 7v10.25a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z"/>
+              <path d="M11.5 2.75V7.25H16M7.5 11h5M7.5 14h3.5"/>
+            </svg>
+            <span>Paper PDF</span>
+          </a>
+
+          <a class="resource-btn resource-btn-arxiv" id="arxiv-link" href="https://arxiv.org/abs/2611.36219" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path d="M5.6 3.5c-.6-.6-1.5-.3-1.6.5-.1.6.2 1.2.6 1.6l5.9 6.3-6.4 7.1c-.4.5-.5 1.2-.1 1.7.5.5 1.3.5 1.8 0l6.4-6.9 5.9 6.3c.5.5 1.3.5 1.8 0 .5-.5.5-1.3 0-1.8l-5.9-6.3 5.5-6.1c.4-.5.4-1.2-.1-1.7-.5-.4-1.3-.4-1.7.1l-5.5 6-5.5-5.8c-.3-.3-.7-.5-1.1-.4Z" fill="#B31B1B"/>
+              <path d="M18.3 4.3 12 11.2 5.9 4.7c-.4-.4-1.1-.4-1.5 0-.4.4-.4 1.1 0 1.5l6.2 6.6 6.3 6.7c.4.4 1.1.4 1.5 0 .4-.4.4-1.1 0-1.5l-4.9-5.2 6.3-7c.4-.4.4-1.1 0-1.5-.4-.4-1.1-.4-1.5 0Z" fill="#B31B1B" fill-opacity="0.35"/>
+            </svg>
+            <span>arXiv</span>
+            <small class="arxiv-id">2611.36219</small>
+          </a>
+
+          <a class="resource-btn resource-btn-dark" id="github-link" href="https://github.com/Looped-WAM/Looped-WAM" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <a class="resource-btn resource-btn-hf" id="huggingface-link" href="https://huggingface.co/flyflying/Looped-WAM" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 36 36" width="17" height="17" aria-hidden="true">
+              <circle cx="18" cy="17.5" r="14" fill="#FFD21E" stroke="#3D2B1F" stroke-width="1.4"/>
+              <ellipse cx="10.2" cy="18.2" rx="2.4" ry="1.5" fill="#FF9D0B" opacity="0.65"/>
+              <ellipse cx="25.8" cy="18.2" rx="2.4" ry="1.5" fill="#FF9D0B" opacity="0.65"/>
+              <path d="M11.6 14.5c.8-1.5 2.6-1.5 3.4 0M21 14.5c.8-1.5 2.6-1.5 3.4 0" fill="none" stroke="#3D2B1F" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12.8 19.6c1.2 2.9 4 4.1 5.2 4.1s4-1.2 5.2-4.1c-1.8.8-3.6 1.1-5.2 1.1s-3.4-.3-5.2-1.1Z" fill="#632614"/>
+              <path d="M15.4 22.4c.8-.9 1.7-1.1 2.6-1.1s1.8.2 2.6 1.1c-.8.9-1.7 1.3-2.6 1.3s-1.8-.4-2.6-1.3Z" fill="#FF6F7D"/>
+              <path d="M5.4 22.8c-1.4-.9-2.2.4-1.4 1.6.9 1.4 2.7 3.7 5.2 5 2.1 1.1 4.1 1 5.1-.1.9-.9.6-2.4-.5-3.1-.7-.4-1.5-.3-2.1-.6-.8-.4-1.2-1.9-2.1-2.5-.8-.5-1.5.2-1.4 1-.6-.8-1.7-1.8-2.8-1.3Z" fill="#FFD21E" stroke="#3D2B1F" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M30.6 22.8c1.4-.9 2.2.4 1.4 1.6-.9 1.4-2.7 3.7-5.2 5-2.1 1.1-4.1 1-5.1-.1-.9-.9-.6-2.4.5-3.1.7-.4 1.5-.3 2.1-.6.8-.4 1.2-1.9 2.1-2.5.8-.5 1.5.2 1.4 1 .6-.8 1.7-1.8 2.8-1.3Z" fill="#FFD21E" stroke="#3D2B1F" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+            <span>Hugging Face</span>
+          </a>
+
+          <a class="resource-btn resource-btn-ghost" href="#citation">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 7H4.75a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2a1 1 0 0 1 1 1v.75A2.25 2.25 0 0 1 5.5 16M15.25 7H12.5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2a1 1 0 0 1 1 1v.75a2.25 2.25 0 0 1-2.25 2.25"/>
+            </svg>
+            <span>BibTeX</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="shell">
+        <div class="section-head reveal">
+          <span class="section-index">01 / Overview</span>
+          <h2 class="section-title" id="overview-title">Parameter-Efficient World Action Modeling</h2>
+        </div>
+
+        <!-- Key Headline Metrics (clean editorial numbers, no noisy pills) -->
+        <div class="metric-strip reveal" aria-label="Key paper highlights">
+          <article class="metric-card">
+            <span class="metric-value">3.0B</span>
+            <p class="metric-label">Parameters &amp; 6.66 GiB VRAM</p>
+            <p class="metric-sub">Half the parameters and 45.6% less peak GPU memory than 6B Fast-WAM</p>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-value">71.47%</span>
+            <p class="metric-label">LIBERO-Plus Avg. SR</p>
+            <p class="metric-sub">+20.1% over 6B Fast-WAM across 7 shifts without embodied pretraining</p>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-value">92.8%</span>
+            <p class="metric-label">RoboTwin 2.0 Avg. SR</p>
+            <p class="metric-sub">93.0% Clean and 92.5% Randomized across 50 bimanual tasks</p>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-value">4.6–9.0×</span>
+            <p class="metric-label">Training-Free Speedup</p>
+            <p class="metric-sub">49.4–96.5 ms per chunk on a single RTX 3090 via CUDA Graph + Triton</p>
+          </article>
+        </div>
+
+        <!-- Bespoke Vector Figure 1: Teaser Comparison -->
+        <figure class="figure-card vector-figure reveal" aria-labelledby="fig1-caption">
+          <div class="vfig-topbar">
+            <div class="vfig-label-group">
+              <span class="vfig-badge">Figure 1</span>
+              <span class="vfig-heading">From Dense 6B WAMs to Weight-Shared 3B Looped-WAM</span>
+            </div>
+            <div class="vfig-legend-pills" aria-hidden="true">
+              <span class="leg-pill"><i class="leg-dot dot-cobalt"></i>Video Branch</span>
+              <span class="leg-pill"><i class="leg-dot dot-amber"></i>Action Expert</span>
+              <span class="leg-pill"><i class="leg-dot dot-coral"></i>Weight-Shared Loop</span>
+            </div>
+          </div>
+
+          <!-- (a) Existing Acceleration Strategies Strip -->
+          <div class="vfig1-strip" aria-label="Comparison with existing WAM acceleration strategies">
+            <div class="strip-title"><span>(a)</span> Existing Inference-Only Acceleration <small>Untied 6B–8B weights remain static</small></div>
+            <div class="strip-cards">
+              <div class="strip-mini">
+                <svg viewBox="0 0 180 42" class="mini-svg" aria-hidden="true">
+                  <line x1="18" y1="16" x2="160" y2="16" stroke="#cfc8ba" stroke-width="1.5"/>
+                  <path d="M20 20 Q90 42 158 20" fill="none" stroke="#c96442" stroke-width="1.7" stroke-dasharray="4 3"/>
+                  <polygon points="156,17 163,20 156,23" fill="#c96442"/>
+                  <circle cx="20" cy="16" r="6" fill="#f5e9e3" stroke="#c96442" stroke-width="1.5"/>
+                  <circle cx="58" cy="16" r="5" fill="#f5f3ee" stroke="#9e988c" stroke-width="1.3"/>
+                  <circle cx="96" cy="16" r="5" fill="#f5f3ee" stroke="#9e988c" stroke-width="1.3" stroke-dasharray="2 2"/>
+                  <circle cx="160" cy="16" r="6" fill="#335c7a"/>
+                </svg>
+                <span><strong>(i)</strong> Step Distillation</span>
+              </div>
+              <div class="strip-mini">
+                <svg viewBox="0 0 180 42" class="mini-svg" aria-hidden="true">
+                  <line x1="18" y1="16" x2="160" y2="16" stroke="#cfc8ba" stroke-width="1.5"/>
+                  <path d="M22 21 Q44 38 64 21" fill="none" stroke="#c96442" stroke-width="1.7" stroke-dasharray="3 2.5"/>
+                  <polygon points="62,19 68,21 63,24" fill="#c96442"/>
+                  <circle cx="20" cy="16" r="6" fill="#f5e9e3" stroke="#c96442" stroke-width="1.5"/>
+                  <circle cx="66" cy="16" r="6" fill="#e5eef4" stroke="#335c7a" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+                  <circle cx="114" cy="16" r="5" fill="#f5f3ee" stroke="#9e988c" stroke-width="1.3"/>
+                  <circle cx="160" cy="16" r="6" fill="#335c7a"/>
+                </svg>
+                <span><strong>(ii)</strong> Feature Reuse</span>
+              </div>
+              <div class="strip-mini">
+                <svg viewBox="0 0 180 42" class="mini-svg" aria-hidden="true">
+                  <line x1="18" y1="13" x2="160" y2="13" stroke="#cfc8ba" stroke-width="1.5"/>
+                  <circle cx="20" cy="13" r="5.5" fill="#f5e9e3" stroke="#c96442" stroke-width="1.4"/>
+                  <circle cx="88" cy="13" r="5.5" fill="#e5eef4" stroke="#335c7a" stroke-width="1.4"/>
+                  <circle cx="160" cy="13" r="5.5" fill="#335c7a"/>
+                  <line x1="88" y1="19" x2="68" y2="27" stroke="#9e988c" stroke-width="1.2" stroke-dasharray="2 2"/>
+                  <line x1="88" y1="19" x2="108" y2="27" stroke="#9e988c" stroke-width="1.2" stroke-dasharray="2 2"/>
+                  <rect x="60" y="28" width="10" height="10" rx="2.5" fill="#f2dfc2" stroke="#b97a2e" stroke-width="1.2"/>
+                  <rect x="74" y="28" width="10" height="10" rx="2.5" fill="#f2dfc2" stroke="#b97a2e" stroke-width="1.2"/>
+                  <rect x="96" y="28" width="10" height="10" rx="2.5" fill="#fcfbf8" stroke="#cfc8ba" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+                  <rect x="110" y="28" width="10" height="10" rx="2.5" fill="#f2dfc2" stroke="#b97a2e" stroke-width="1.2"/>
+                </svg>
+                <span><strong>(iii)</strong> Token Pruning</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- (b) Main Vector Architecture Comparison SVG -->
+          <div class="vfig1-main">
+            <div class="strip-title"><span>(b)</span> Architectural Paradigm Shift <small>Decoupling effective depth (30L) from physical parameters (3.0B)</small></div>
+            <svg viewBox="0 0 1040 310" class="diagram-svg" role="img" aria-label="Comparison between Plain Dense WAM with 30 unique layers and Looped-WAM with 5 Pre-loop, 5 weight-shared In-loop blocks iterated adaptively, and 5 Post-loop blocks.">
+              <defs>
+                <marker id="arrDark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#6b675f"/>
+                </marker>
+                <marker id="arrCoral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#c96442"/>
+                </marker>
+                <marker id="arrCobalt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#141413"/>
+                </marker>
+              </defs>
+
+              <!-- LEFT PANEL: Plain Dense WAM -->
+              <rect x="12" y="10" width="440" height="290" rx="2" fill="#f4f1ea" stroke="#d9d4c8" stroke-width="1.2"/>
+              <text x="32" y="38" class="svg-panel-title" fill="#141413">Plain Dense WAM</text>
+              <rect x="304" y="21" width="132" height="24" rx="2" fill="#e6e1d6" stroke="#cfc8ba" stroke-width="1"/>
+              <text x="370" y="37" text-anchor="middle" class="svg-mono-xs" fill="#4a4843">6.0B · 12.25 GiB</text>
+
+              <!-- Column Headers Left -->
+              <text x="120" y="64" text-anchor="middle" class="svg-col-label" fill="#3d5a6c">Video Backbone (30L)</text>
+              <text x="344" y="64" text-anchor="middle" class="svg-col-label" fill="#8b6331">Action Expert (30L)</text>
+
+              <!-- Output tokens Left -->
+              <g transform="translate(88, 72)">
+                <rect x="0" y="0" width="14" height="14" rx="1" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="1" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="1" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+              </g>
+              <g transform="translate(312, 72)">
+                <rect x="0" y="0" width="14" height="14" rx="1" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="1" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="1" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+              </g>
+
+              <!-- Plain Layers -->
+              <rect x="42" y="96" width="156" height="32" rx="2" fill="#e3eaee" stroke="#b3c4cf" stroke-width="1.1"/>
+              <text x="120" y="116" text-anchor="middle" class="svg-block-text" fill="#2c4454">Layer N (Untied)</text>
+              <rect x="266" y="96" width="156" height="32" rx="2" fill="#efe7da" stroke="#d5c4a9" stroke-width="1.1"/>
+              <text x="344" y="116" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Layer N (Untied)</text>
+
+              <text x="120" y="144" text-anchor="middle" class="svg-dots" fill="#9e988c">• • •</text>
+              <text x="344" y="144" text-anchor="middle" class="svg-dots" fill="#9e988c">• • •</text>
+
+              <rect x="42" y="152" width="156" height="32" rx="2" fill="#edf2f5" stroke="#c7d5de" stroke-width="1.1"/>
+              <text x="120" y="172" text-anchor="middle" class="svg-block-text" fill="#466275">Layers 2 … N−1</text>
+              <rect x="266" y="152" width="156" height="32" rx="2" fill="#f6f1e8" stroke="#dfd2bc" stroke-width="1.1"/>
+              <text x="344" y="172" text-anchor="middle" class="svg-block-text" fill="#826032">Layers 2 … N−1</text>
+
+              <!-- Joint Attention Left -->
+              <line x1="204" y1="168" x2="260" y2="168" stroke="#6b675f" stroke-width="1.5" marker-start="url(#arrDark)" marker-end="url(#arrDark)"/>
+              <text x="232" y="158" text-anchor="middle" class="svg-tiny" fill="#6b675f">Joint Attn</text>
+
+              <text x="120" y="200" text-anchor="middle" class="svg-dots" fill="#9e988c">• • •</text>
+              <text x="344" y="200" text-anchor="middle" class="svg-dots" fill="#9e988c">• • •</text>
+
+              <rect x="42" y="208" width="156" height="32" rx="2" fill="#e3eaee" stroke="#b3c4cf" stroke-width="1.1"/>
+              <text x="120" y="228" text-anchor="middle" class="svg-block-text" fill="#2c4454">Layer 1 (Untied)</text>
+              <rect x="266" y="208" width="156" height="32" rx="2" fill="#efe7da" stroke="#d5c4a9" stroke-width="1.1"/>
+              <text x="344" y="228" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Layer 1 (Untied)</text>
+
+              <!-- Input tokens Left -->
+              <g transform="translate(88, 250)">
+                <rect x="0" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+              </g>
+              <g transform="translate(312, 250)">
+                <rect x="0" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="1" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+              </g>
+              <text x="232" y="286" text-anchor="middle" class="svg-footnote" fill="#737067">Depth tightly coupled to model size</text>
+
+              <!-- CENTER TRANSFORMATION -->
+              <g transform="translate(462, 132)">
+                <rect x="0" y="0" width="96" height="44" rx="2" fill="#fcfbf8" stroke="#141413" stroke-width="1.2"/>
+                <text x="48" y="18" text-anchor="middle" class="svg-mono-xs" fill="#141413">−50% Params</text>
+                <text x="48" y="34" text-anchor="middle" class="svg-tiny" fill="#737067">Weight Sharing</text>
+                <line x1="16" y1="56" x2="80" y2="56" stroke="#141413" stroke-width="1.8" marker-end="url(#arrCobalt)"/>
+              </g>
+
+              <!-- RIGHT PANEL: Looped-WAM (Ours) -->
+              <rect x="568" y="10" width="460" height="290" rx="2" fill="#fcfbf8" stroke="#141413" stroke-width="1.4"/>
+              <text x="588" y="38" class="svg-panel-title" fill="#141413">Looped-WAM (Ours)</text>
+              <rect x="828" y="21" width="184" height="24" rx="2" fill="#f5e9e3" stroke="#dfb5a4" stroke-width="1"/>
+              <text x="920" y="37" text-anchor="middle" class="svg-mono-xs" fill="#a84929">3.0B · 6.66 GiB (−45.6%)</text>
+
+              <!-- Column Headers Right -->
+              <text x="688" y="64" text-anchor="middle" class="svg-col-label" fill="#2c4454">Looped Video Backbone</text>
+              <text x="908" y="64" text-anchor="middle" class="svg-col-label" fill="#8b6331">Looped Action Expert</text>
+
+              <!-- Output tokens Right (aligned with Left Video & Action colors) -->
+              <g transform="translate(656, 72)">
+                <rect x="0" y="0" width="14" height="14" rx="2" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="2" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="2" fill="#c7d5de" stroke="#3d5a6c" stroke-width="1.1"/>
+              </g>
+              <g transform="translate(876, 72)">
+                <rect x="0" y="0" width="14" height="14" rx="2" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="2" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="2" fill="#e7d6be" stroke="#8b6331" stroke-width="1.1"/>
+              </g>
+
+              <!-- Post-loop (aligned 1:1 with Left Video & Action outer layers) -->
+              <rect x="610" y="96" width="156" height="32" rx="4" fill="#e3eaee" stroke="#b3c4cf" stroke-width="1.2"/>
+              <text x="688" y="116" text-anchor="middle" class="svg-block-text" fill="#2c4454">Post-loop (5L)</text>
+              <rect x="830" y="96" width="156" height="32" rx="4" fill="#efe7da" stroke="#d5c4a9" stroke-width="1.2"/>
+              <text x="908" y="116" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Post-loop (5L)</text>
+
+              <!-- In-loop Weight-Shared Glow Band -->
+              <rect x="596" y="140" width="404" height="56" rx="6" fill="#f7ede8" stroke="#dfb5a4" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+              <!-- Left Loop Orbit Path -->
+              <path d="M610 156 C582 146 582 190 610 180" fill="none" stroke="#c96442" stroke-width="1.8" class="svg-flow-dash" marker-end="url(#arrCoral)"/>
+              <!-- Right Loop Orbit Path -->
+              <path d="M986 156 C1014 146 1014 190 986 180" fill="none" stroke="#c96442" stroke-width="1.8" class="svg-flow-dash" marker-end="url(#arrCoral)"/>
+
+              <rect x="610" y="150" width="156" height="36" rx="4" fill="#c96442"/>
+              <text x="688" y="172" text-anchor="middle" class="svg-block-text" fill="#fcfbf8">In-loop (5L Shared)</text>
+
+              <rect x="830" y="150" width="156" height="36" rx="4" fill="#c96442"/>
+              <text x="908" y="172" text-anchor="middle" class="svg-block-text" fill="#fcfbf8">In-loop (5L Shared)</text>
+
+              <!-- Joint Attention Right -->
+              <line x1="772" y1="168" x2="824" y2="168" stroke="#c96442" stroke-width="1.8" marker-start="url(#arrCoral)" marker-end="url(#arrCoral)"/>
+              <text x="798" y="159" text-anchor="middle" class="svg-tiny" fill="#a84929">Joint Attn</text>
+              <rect x="757" y="185" width="82" height="17" rx="4" fill="#fcfbf8" stroke="#dfb5a4" stroke-width="1"/>
+              <text x="798" y="197" text-anchor="middle" class="svg-mono-xs" fill="#a84929">× adaptive k</text>
+
+              <!-- Pre-loop (aligned 1:1 with Left Video & Action outer layers) -->
+              <rect x="610" y="208" width="156" height="32" rx="4" fill="#e3eaee" stroke="#b3c4cf" stroke-width="1.2"/>
+              <text x="688" y="228" text-anchor="middle" class="svg-block-text" fill="#2c4454">Pre-loop (5L)</text>
+              <rect x="830" y="208" width="156" height="32" rx="4" fill="#efe7da" stroke="#d5c4a9" stroke-width="1.2"/>
+              <text x="908" y="228" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Pre-loop (5L)</text>
+
+              <!-- Input tokens Right (aligned with Left Video & Action colors) -->
+              <g transform="translate(656, 250)">
+                <rect x="0" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#3d5a6c" stroke-width="1.1"/>
+              </g>
+              <g transform="translate(876, 250)">
+                <rect x="0" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="24" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+                <rect x="48" y="0" width="14" height="14" rx="2" fill="#fcfbf8" stroke="#8b6331" stroke-width="1.1"/>
+              </g>
+              <text x="798" y="286" text-anchor="middle" class="svg-footnote" fill="#141413">5 + 4×5 + 5 = 30 effective layers using only 15 unique layers</text>
+            </svg>
+          </div>
+
+          <figcaption class="figure-caption-bar" id="fig1-caption">
+            <span><strong>Figure 1.</strong> Unlike inference-only accelerators (a) that retain 6B–8B untied weights, Looped-WAM (b) shares the In-loop Transformer core across recurrent iterations in both branches, achieving 30-layer expressiveness at 3.0B parameters and 6.66 GiB VRAM.</span>
+          </figcaption>
+        </figure>
+
+        <!-- Abstract + 3 Core Pillars below Figure 1 -->
+        <div class="overview-lower reveal">
+          <div class="overview-copy">
+            <p class="lead-strong">
+              In this paper, we propose <strong>Looped-WAM</strong>, a parameter-efficient World Action Model built on a looped Transformer architecture that shares block parameters across recurrent iterations.
+            </p>
+            <p class="lead">
+              Looped-WAM matches and surpasses the performance of larger dense models with half the parameters and a substantially smaller memory footprint, while allowing test-time computation to be flexibly adjusted through recurrent depth.
+            </p>
+            <p class="lead">
+              We further observe that recurrent refinement directly reduces the number of robot execution steps required for task completion. Building on this insight, we introduce a lightweight adaptive computation mechanism that varies recurrent depth during inference to shorten execution trajectories while maintaining high task success rates.
+            </p>
+          </div>
+
+          <div class="pillar-list">
+            <div class="pillar-item">
+              <span class="pillar-badge">01</span>
+              <div>
+                <h3>Decoupled Depth &amp; Weights</h3>
+                <p>A 5-5-5 Pre/In/Post-loop split reaches 30-layer effective depth at 4 loops while storing only 15 unique layers per branch.</p>
+              </div>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-badge">02</span>
+              <div>
+                <h3>Deep Supervision at Zero Inference Cost</h3>
+                <p>Reusing the shared Post-loop decoder across intermediate loops enables accurate predictions at any depth from L1 to L4.</p>
+              </div>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-badge">03</span>
+              <div>
+                <h3>Adaptive Depth &amp; Fewer Robot Steps</h3>
+                <p>A dual-head exit gate saves ~38% loop compute and achieves the fewest physical execution steps in 8 of 10 hard RoboTwin settings.</p>
               </div>
             </div>
           </div>
@@ -75,160 +442,931 @@
       </div>
     </section>
 
-    <section class="section shell" id="overview" aria-labelledby="overview-title">
-      <h2 class="title is-3" id="overview-title">Overview</h2>
-      <figure class="figure">
-        <img src="./assets/overview.png" width="1400" height="1416" alt="Overview comparing WAM acceleration strategies, showing shared loop blocks, and summarizing RoboTwin and LIBERO-Plus results.">
-        <figcaption>Figure 1 from the paper. Looped-WAM shares In-loop blocks in both branches. L1–L4 denote one to four fixed iterations, and the LIBERO-Plus bar reports the four-loop model.</figcaption>
-      </figure>
-      <p class="lead">In this paper, we propose <strong>Looped-WAM</strong>, a parameter-efficient WAM built on a looped Transformer architecture that shares block parameters across recurrent iterations. Looped-WAM matches the performance of larger models with fewer parameters and a smaller memory footprint, while allowing test-time computation to be adjusted through recurrent depth.</p>
-      <p class="lead">We further observe that recurrent refinement reduces the number of robot execution steps required for task completion. We introduce an adaptive computation mechanism that varies recurrent depth during inference to further reduce execution steps while maintaining task success rates.</p>
-    </section>
-
-    <section class="section section-divided" id="method" aria-labelledby="method-title">
+    <!-- ================= METHOD ================= -->
+    <section class="section section-tinted" id="method" aria-labelledby="method-title">
       <div class="shell">
-        <h2 class="title is-3" id="method-title">Looped-WAM architecture</h2>
-        <p class="lead">The two branches maintain modality-specific parameters while exchanging information through joint self-attention. We preserve this cross-modal interaction mechanism while reorganizing each branch into three sequential stages, namely the Pre-loop, In-loop, and Post-loop. This three-stage organization is applied to both branches while retaining joint video-action attention. The Pre-loop performs initial feature processing, the In-loop iteratively refines the latent representations, and the Post-loop produces the final predictions.</p>
-        <figure class="figure">
-          <img src="./assets/architecture.png" width="1850" height="833" loading="lazy" alt="Model diagram showing visual features cached by layer and passed to the action expert, with an adaptive exit gate and a modality-specific attention mask.">
-          <figcaption>Deep supervision trains intermediate predictions at multiple depths. A lightweight exit gate learns when to stop refining the action representation.</figcaption>
+        <div class="section-head reveal">
+          <span class="section-index">02 / Architecture &amp; Adaptive Depth</span>
+          <h2 class="section-title" id="method-title">Looped-WAM Architecture</h2>
+          <p class="section-subtitle">
+            Both the video generation backbone and the action expert maintain modality-specific parameters while exchanging information via joint self-attention, reorganized into three sequential stages: <strong>Pre-loop</strong>, weight-shared <strong>In-loop</strong>, and <strong>Post-loop</strong>.
+          </p>
+        </div>
+
+        <!-- Redrawn Unified High-Craft Vector Figure 2 -->
+        <figure class="figure-card vector-figure reveal" aria-labelledby="fig2-caption">
+          <svg viewBox="0 0 1120 470" class="diagram-svg" role="img" aria-label="Unified vector architecture diagram of Looped-WAM showing (a) Dual-branch Video Backbone and Action Expert connected via Logic Per-Layer KV Cache, (b) Dual-Head Adaptive Exit Gate, and (c) Asymmetric Attention Mask.">
+            <defs>
+              <pattern id="f2HatchSlate" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#e3eaee"/>
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#335c7a" stroke-width="1.9"/>
+              </pattern>
+              <pattern id="f2HatchClay" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#f5e9e3"/>
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#c96442" stroke-width="1.9"/>
+              </pattern>
+              <marker id="f2ArrDark" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#43413c"/>
+              </marker>
+              <marker id="f2ArrSlate" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#335c7a"/>
+              </marker>
+              <marker id="f2ArrClay" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#c96442"/>
+              </marker>
+              <marker id="f2ArrOchre" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1.5 L8 5 L0 8.5 Z" fill="#8b6331"/>
+              </marker>
+            </defs>
+
+            <!-- Soft Outer Canvas -->
+            <rect x="2" y="2" width="1116" height="466" rx="8" fill="#fcfbf8"/>
+
+            <!-- ==================== PANEL (a) MODEL ARCHITECTURE ==================== -->
+            <!-- Observation Card -->
+            <g transform="translate(18, 178)">
+              <text x="48" y="-10" text-anchor="middle" class="svg-col-label" fill="#141413">Observation</text>
+              <rect x="0" y="0" width="96" height="66" rx="6" fill="#f4f1ea" stroke="#d5cfc2" stroke-width="1.2"/>
+              <!-- Tabletop miniature illustration -->
+              <rect x="8" y="38" width="80" height="20" rx="2" fill="#e8e3d8"/>
+              <!-- Left gripper -->
+              <path d="M8 22 L24 28 L29 24 M24 28 L29 33" fill="none" stroke="#43413c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Right gripper -->
+              <path d="M88 22 L72 28 L67 24 M72 28 L67 33" fill="none" stroke="#43413c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Three colored blocks -->
+              <rect x="28" y="42" width="10" height="10" rx="1.5" fill="#5b8a5e"/>
+              <rect x="43" y="36" width="10" height="10" rx="1.5" fill="#335c7a"/>
+              <rect x="58" y="42" width="10" height="10" rx="1.5" fill="#c96442"/>
+            </g>
+            <!-- Obs -> Video VAE arrow -->
+            <path d="M66 244 L66 392 L134 392" fill="none" stroke="#43413c" stroke-width="1.6" marker-end="url(#f2ArrDark)"/>
+
+            <!-- VIDEO GENERATION BACKBONE -->
+            <text x="250" y="34" text-anchor="middle" class="svg-mono-xs" fill="#335c7a">(o<tspan dy="2" font-size="8">t</tspan><tspan dy="-2">, o</tspan><tspan dy="2" font-size="8">t+1</tspan><tspan dy="-2">, …, o</tspan><tspan dy="2" font-size="8">t+k</tspan><tspan dy="-2">)</tspan></text>
+            <!-- Video Output Tokens -->
+            <g transform="translate(194, 44)">
+              <rect x="0"  y="0" width="18" height="18" rx="4" fill="#335c7a"/>
+              <rect x="30" y="0" width="18" height="18" rx="4" fill="url(#f2HatchSlate)" stroke="#335c7a" stroke-width="1.2"/>
+              <rect x="60" y="0" width="18" height="18" rx="4" fill="url(#f2HatchSlate)" stroke="#335c7a" stroke-width="1.2"/>
+              <rect x="90" y="0" width="18" height="18" rx="4" fill="url(#f2HatchSlate)" stroke="#335c7a" stroke-width="1.2"/>
+            </g>
+
+            <!-- Video Outer Frame -->
+            <rect x="140" y="76" width="220" height="256" rx="10" fill="#f7f9fb" stroke="#b3c4cf" stroke-width="1.6"/>
+            <rect x="158" y="90" width="184" height="30" rx="5" fill="#e3eaee" stroke="#9eb7c7" stroke-width="1.2"/>
+            <text x="250" y="109" text-anchor="middle" class="svg-block-text" fill="#23435a">Post-Loop</text>
+
+            <!-- Video Inner Loop Container -->
+            <rect x="158" y="132" width="184" height="114" rx="7" fill="#edf2f6" stroke="#7c9cb3" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <rect x="176" y="143" width="148" height="24" rx="4" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.1"/>
+            <text x="250" y="159" text-anchor="middle" class="svg-tiny" fill="#23435a">Loop Block</text>
+            <rect x="176" y="177" width="148" height="24" rx="4" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.1"/>
+            <text x="250" y="193" text-anchor="middle" class="svg-tiny" fill="#23435a">Loop Block</text>
+            <rect x="176" y="211" width="148" height="24" rx="4" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.1"/>
+            <text x="250" y="227" text-anchor="middle" class="svg-tiny" fill="#23435a">Loop Block</text>
+            <!-- Smooth Curved Loop Arrows (Video) -->
+            <path d="M170 232 C146 206 146 172 170 148" fill="none" stroke="#335c7a" stroke-width="1.6" class="svg-flow-dash" marker-end="url(#f2ArrSlate)"/>
+            <path d="M330 148 C354 172 354 206 330 232" fill="none" stroke="#335c7a" stroke-width="1.6" class="svg-flow-dash" marker-end="url(#f2ArrSlate)"/>
+
+            <rect x="158" y="258" width="184" height="30" rx="5" fill="#e3eaee" stroke="#9eb7c7" stroke-width="1.2"/>
+            <text x="250" y="277" text-anchor="middle" class="svg-block-text" fill="#23435a">Pre-Loop</text>
+            <text x="250" y="316" text-anchor="middle" class="svg-col-label" fill="#23435a">Video Gen. Backbone</text>
+
+            <!-- Video Input Tokens -->
+            <g transform="translate(194, 344)">
+              <rect x="0"  y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.2"/>
+              <rect x="30" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.2"/>
+              <rect x="60" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.2"/>
+              <rect x="90" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.2"/>
+            </g>
+            <!-- Video VAE -->
+            <rect x="140" y="372" width="220" height="40" rx="6" fill="#fcfbf8" stroke="#9eb7c7" stroke-width="1.5"/>
+            <text x="250" y="397" text-anchor="middle" class="svg-block-text" fill="#23435a">Video VAE</text>
+
+            <!-- LOGIC PER-LAYER KV CACHE (CENTER) -->
+            <g transform="translate(394, 128)">
+              <text x="64" y="-14" text-anchor="middle" class="svg-col-label" fill="#a64a2b">Logic Per-Layer KV</text>
+              <rect x="10" y="10" width="128" height="146" rx="8" fill="#f5e9e3" stroke="#dfb5a4" stroke-width="1.2"/>
+              <rect x="5"  y="5"  width="128" height="146" rx="8" fill="#faf3ef" stroke="#d8a28d" stroke-width="1.2"/>
+              <rect x="0"  y="0"  width="128" height="146" rx="8" fill="#fcfbf8" stroke="#c96442" stroke-width="1.6"/>
+              <rect x="14" y="16" width="100" height="27" rx="5" fill="#f5e9e3" stroke="#dfb5a4" stroke-width="1"/>
+              <text x="64" y="34" text-anchor="middle" class="svg-mono-xs" fill="#a64a2b">K<tspan dy="-3" font-size="8">(1)</tspan><tspan dy="3">, V</tspan><tspan dy="-3" font-size="8">(1)</tspan></text>
+              <rect x="14" y="51" width="100" height="27" rx="5" fill="#f5e9e3" stroke="#dfb5a4" stroke-width="1"/>
+              <text x="64" y="69" text-anchor="middle" class="svg-mono-xs" fill="#a64a2b">K<tspan dy="-3" font-size="8">(2)</tspan><tspan dy="3">, V</tspan><tspan dy="-3" font-size="8">(2)</tspan></text>
+              <text x="64" y="99" text-anchor="middle" class="svg-dots" fill="#c96442">⋮</text>
+              <rect x="14" y="106" width="100" height="27" rx="5" fill="#f5e9e3" stroke="#dfb5a4" stroke-width="1"/>
+              <text x="64" y="124" text-anchor="middle" class="svg-mono-xs" fill="#a64a2b">K<tspan dy="-3" font-size="8">(L)</tspan><tspan dy="3">, V</tspan><tspan dy="-3" font-size="8">(L)</tspan></text>
+            </g>
+            <!-- Horizontal KV Arrows -->
+            <line x1="360" y1="201" x2="388" y2="201" stroke="#c96442" stroke-width="1.8" marker-end="url(#f2ArrClay)"/>
+            <line x1="532" y1="201" x2="558" y2="201" stroke="#c96442" stroke-width="1.8" marker-end="url(#f2ArrClay)"/>
+
+            <!-- TEXT ENCODER (BOTTOM CENTER) -->
+            <g transform="translate(394, 344)">
+              <rect x="14" y="0" width="16" height="16" rx="3" fill="#fcfbf8" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="42" y="0" width="16" height="16" rx="3" fill="#fcfbf8" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="70" y="0" width="16" height="16" rx="3" fill="#fcfbf8" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="98" y="0" width="16" height="16" rx="3" fill="#fcfbf8" stroke="#c96442" stroke-width="1.2"/>
+            </g>
+            <rect x="394" y="372" width="128" height="40" rx="6" fill="#fcfbf8" stroke="#c96442" stroke-width="1.5"/>
+            <text x="458" y="397" text-anchor="middle" class="svg-block-text" fill="#a64a2b">Text Encoder</text>
+            <text x="458" y="429" text-anchor="middle" class="svg-tiny" fill="#706d65">“Pick up the blocks”</text>
+            <!-- Smooth Cross-Attn Curves -->
+            <path d="M430 338 Q410 318 368 310" fill="none" stroke="#43413c" stroke-width="1.5" marker-end="url(#f2ArrDark)"/>
+            <path d="M486 338 Q506 318 556 310" fill="none" stroke="#43413c" stroke-width="1.5" marker-end="url(#f2ArrDark)"/>
+            <text x="458" y="319" text-anchor="middle" class="svg-tiny" fill="#43413c">cross-attn</text>
+
+            <!-- ACTION EXPERT (RIGHT OF PANEL A) -->
+            <text x="674" y="34" text-anchor="middle" class="svg-mono-xs" fill="#a64a2b">(a<tspan dy="2" font-size="8">t</tspan><tspan dy="-2">, a</tspan><tspan dy="2" font-size="8">t+1</tspan><tspan dy="-2">, …, a</tspan><tspan dy="2" font-size="8">t+k</tspan><tspan dy="-2">)</tspan></text>
+            <!-- Mini Robot Arm Icon -->
+            <g transform="translate(572, 34)" stroke="#43413c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="2" y1="30" x2="22" y2="30"/>
+              <rect x="6" y="24" width="12" height="6" rx="1" fill="#e8e3d8"/>
+              <path d="M12 24 L8 12 L20 4"/>
+              <circle cx="8" cy="12" r="2.2" fill="#fcfbf8"/>
+              <path d="M20 4 L25 2 M20 4 L24 8"/>
+            </g>
+            <!-- Action Output Tokens -->
+            <g transform="translate(618, 44)">
+              <rect x="0"  y="0" width="18" height="18" rx="4" fill="#c96442"/>
+              <rect x="30" y="0" width="18" height="18" rx="4" fill="#e09f83" stroke="#c96442" stroke-width="1.1"/>
+              <rect x="60" y="0" width="18" height="18" rx="4" fill="#e09f83" stroke="#c96442" stroke-width="1.1"/>
+              <rect x="90" y="0" width="18" height="18" rx="4" fill="#e09f83" stroke="#c96442" stroke-width="1.1"/>
+            </g>
+
+            <!-- Action Outer Frame -->
+            <rect x="564" y="76" width="220" height="256" rx="10" fill="#fbf8f4" stroke="#d5c4a9" stroke-width="1.6"/>
+            <rect x="582" y="88" width="184" height="26" rx="5" fill="#efe7da" stroke="#cbb592" stroke-width="1.2"/>
+            <text x="674" y="105" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Post-Loop</text>
+
+            <!-- Exit Gate Bar -->
+            <rect x="582" y="120" width="184" height="22" rx="4" fill="#c96442"/>
+            <text x="674" y="135" text-anchor="middle" class="svg-mono-xs" fill="#fcfbf8">Exit Gate</text>
+
+            <!-- Action Inner Loop Container -->
+            <rect x="582" y="150" width="184" height="100" rx="7" fill="#f7ede8" stroke="#d8a28d" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <rect x="600" y="159" width="148" height="22" rx="4" fill="#fcfbf8" stroke="#d8a28d" stroke-width="1.1"/>
+            <text x="674" y="174" text-anchor="middle" class="svg-tiny" fill="#a64a2b">Loop Block</text>
+            <rect x="600" y="189" width="148" height="22" rx="4" fill="#fcfbf8" stroke="#d8a28d" stroke-width="1.1"/>
+            <text x="674" y="204" text-anchor="middle" class="svg-tiny" fill="#a64a2b">Loop Block</text>
+            <rect x="600" y="219" width="148" height="22" rx="4" fill="#fcfbf8" stroke="#d8a28d" stroke-width="1.1"/>
+            <text x="674" y="234" text-anchor="middle" class="svg-tiny" fill="#a64a2b">Loop Block</text>
+            <!-- Smooth Curved Loop Arrows (Action) -->
+            <path d="M594 238 C570 214 570 184 594 162" fill="none" stroke="#c96442" stroke-width="1.6" class="svg-flow-dash" marker-end="url(#f2ArrClay)"/>
+            <path d="M754 162 C778 184 778 214 754 238" fill="none" stroke="#c96442" stroke-width="1.6" class="svg-flow-dash" marker-end="url(#f2ArrClay)"/>
+
+            <rect x="582" y="258" width="184" height="30" rx="5" fill="#efe7da" stroke="#cbb592" stroke-width="1.2"/>
+            <text x="674" y="277" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Pre-Loop</text>
+            <text x="674" y="316" text-anchor="middle" class="svg-col-label" fill="#6b4e27">Action Expert</text>
+
+            <!-- Action Input Tokens -->
+            <g transform="translate(618, 344)">
+              <rect x="0"  y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#cbb592" stroke-width="1.2"/>
+              <rect x="30" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#cbb592" stroke-width="1.2"/>
+              <rect x="60" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#cbb592" stroke-width="1.2"/>
+              <rect x="90" y="0" width="18" height="16" rx="3" fill="#fcfbf8" stroke="#cbb592" stroke-width="1.2"/>
+            </g>
+            <!-- Action Encoder -->
+            <rect x="564" y="372" width="220" height="40" rx="6" fill="#fcfbf8" stroke="#cbb592" stroke-width="1.5"/>
+            <text x="674" y="397" text-anchor="middle" class="svg-block-text" fill="#6b4e27">Action Encoder</text>
+
+            <!-- Panel (a) Caption -->
+            <text x="458" y="454" text-anchor="middle" class="svg-panel-title" fill="#141413">(a) Model Architecture</text>
+
+            <!-- Vertical Divider between (a) and (b)/(c) -->
+            <line x1="806" y1="18" x2="806" y2="452" stroke="#d5cfc2" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+            <!-- ==================== PANEL (b) ADAPTIVE EXIT GATE ==================== -->
+            <rect x="824" y="18" width="278" height="202" rx="8" fill="#f7f4ee" stroke="#d5cfc2" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="840" y="42" class="svg-panel-title" fill="#141413">(b) Adaptive Exit Gate</text>
+
+            <rect x="876" y="54" width="174" height="32" rx="6" fill="#f5e9e3" stroke="#c96442" stroke-width="1.4"/>
+            <text x="963" y="74" text-anchor="middle" class="svg-block-text" fill="#a64a2b">Exit or Continue</text>
+
+            <circle cx="963" cy="112" r="14" fill="#c96442"/>
+            <text x="963" y="116" text-anchor="middle" class="svg-mono-xs" fill="#fcfbf8">p<tspan dy="2" font-size="8">t</tspan></text>
+            <line x1="963" y1="98" x2="963" y2="90" stroke="#c96442" stroke-width="1.6" marker-end="url(#f2ArrClay)"/>
+
+            <rect x="844" y="132" width="100" height="30" rx="6" fill="#fcfbf8" stroke="#c96442" stroke-width="1.3"/>
+            <text x="894" y="151" text-anchor="middle" class="svg-block-text" fill="#141413">Head 1</text>
+            <rect x="982" y="132" width="100" height="30" rx="6" fill="#fcfbf8" stroke="#c96442" stroke-width="1.3"/>
+            <text x="1032" y="151" text-anchor="middle" class="svg-block-text" fill="#141413">Head 2</text>
+
+            <path d="M894 132 Q914 112 946 112" fill="none" stroke="#c96442" stroke-width="1.4" marker-end="url(#f2ArrClay)"/>
+            <path d="M1032 132 Q1012 112 980 112" fill="none" stroke="#c96442" stroke-width="1.4" marker-end="url(#f2ArrClay)"/>
+
+            <!-- Input arcs from Action Hidden State -->
+            <path d="M916 196 Q896 184 894 166" fill="none" stroke="#43413c" stroke-width="1.3" marker-end="url(#f2ArrDark)"/>
+            <path d="M1010 196 Q1030 184 1032 166" fill="none" stroke="#43413c" stroke-width="1.3" marker-end="url(#f2ArrDark)"/>
+            <text x="862" y="182" text-anchor="middle" class="svg-mono-xs" fill="#706d65">Loop = 1</text>
+            <text x="1062" y="182" text-anchor="middle" class="svg-mono-xs" fill="#706d65">Loop &gt; 1</text>
+            <text x="963" y="207" text-anchor="middle" class="svg-tiny" fill="#43413c">Action Hidden State</text>
+
+            <!-- ==================== PANEL (c) ATTENTION MASK ==================== -->
+            <rect x="824" y="236" width="278" height="216" rx="8" fill="#f7f4ee" stroke="#d5cfc2" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="840" y="260" class="svg-panel-title" fill="#141413">(c) Attention Mask</text>
+
+            <!-- Matrix Headers -->
+            <g class="svg-mono-xs" fill="#43413c" text-anchor="middle">
+              <text x="894" y="282">o</text>
+              <text x="928" y="282">v₁</text>
+              <text x="962" y="282">v₂</text>
+              <text x="996" y="282">a₁</text>
+              <text x="1030" y="282">a₂</text>
+            </g>
+            <g class="svg-mono-xs" fill="#43413c" text-anchor="end">
+              <text x="870" y="305">o</text>
+              <text x="870" y="331">v₁</text>
+              <text x="870" y="357">v₂</text>
+              <text x="870" y="383">a₁</text>
+              <text x="870" y="409">a₂</text>
+            </g>
+
+            <!-- 5x5 Mask Grid -->
+            <g transform="translate(882, 290)">
+              <!-- Row 1: o -->
+              <rect x="0"   y="0"   width="24" height="20" rx="4" fill="url(#f2HatchSlate)" stroke="#335c7a" stroke-width="1.2"/>
+              <rect x="34"  y="0"   width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="68"  y="0"   width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="102" y="0"   width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="136" y="0"   width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <!-- Row 2: v1 -->
+              <rect x="0"   y="26"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="34"  y="26"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="68"  y="26"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="102" y="26"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="136" y="26"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <!-- Row 3: v2 -->
+              <rect x="0"   y="52"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="34"  y="52"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="68"  y="52"  width="24" height="20" rx="4" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <rect x="102" y="52"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="136" y="52"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <!-- Row 4: a1 -->
+              <rect x="0"   y="78"  width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="34"  y="78"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="68"  y="78"  width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="102" y="78"  width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="136" y="78"  width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+              <!-- Row 5: a2 -->
+              <rect x="0"   y="104" width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="34"  y="104" width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="68"  y="104" width="24" height="20" rx="4" fill="#fcfbf8" stroke="#d5cfc2"/>
+              <rect x="102" y="104" width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+              <rect x="136" y="104" width="24" height="20" rx="4" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.2"/>
+            </g>
+
+            <!-- Mask Legend -->
+            <g transform="translate(860, 426)">
+              <rect x="0" y="0" width="15" height="14" rx="3" fill="url(#f2HatchClay)" stroke="#c96442" stroke-width="1.1"/>
+              <text x="21" y="11" class="svg-tiny" fill="#43413c">Train. &amp; Infer.</text>
+              <rect x="128" y="0" width="15" height="14" rx="3" fill="#aec5d6" stroke="#335c7a" stroke-width="1.1"/>
+              <text x="149" y="11" class="svg-tiny" fill="#43413c">Train.</text>
+            </g>
+          </svg>
+
+          <figcaption class="figure-caption-bar" id="fig2-caption">
+            <span><strong>Figure 2.</strong> (a) Dual-branch MoT architecture with logic per-layer visual KV caching; (b) Dual-head adaptive exit gate conditioned on action hidden states and inter-loop deltas; (c) Asymmetric modality attention mask keeping video supervision active during training while skipping future video generation at inference.</span>
+          </figcaption>
         </figure>
+
+        <!-- Three Method Mechanics Cards -->
+        <div class="method-cards reveal">
+          <article class="method-card">
+            <span class="method-kicker">KV Caching</span>
+            <h3>Logic Per-Layer Visual KV</h3>
+            <p>At inference, the current observation is prefilled once through the looped video backbone and cached per logical layer, eliminating redundant visual computation across all action denoising steps.</p>
+          </article>
+
+          <article class="method-card">
+            <span class="method-kicker kicker-clay">Exit Gate</span>
+            <h3>Dual-Head Adaptive Halting</h3>
+            <p>Frozen-backbone training fits two ultra-light linear heads — one for loop 1 and one incorporating state convergence <code>Δh = h(k) − h(k−1)</code> for k &gt; 1 — using margin-weighted BCE loss.</p>
+          </article>
+
+          <article class="method-card">
+            <span class="method-kicker">Supervision</span>
+            <h3>Asymmetric Modality Mask</h3>
+            <p>Joint video-action prediction provides rich physical supervision during training, while causal masking ensures zero distribution shift when future video tokens are omitted at test time.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="section shell" id="demos" aria-labelledby="demos-title">
-      <h2 class="title is-3" id="demos-title">Real-world robot videos</h2>
-      <p class="lead">We compare Looped-WAM with Fast-WAM on the AgileX NERO platform across three manipulation tasks, with 21 evaluation trials per task. To test robustness, we randomize object and container positions, vary block colors, and alternate basket placements where applicable. We collect 100 training episodes per task, train jointly on all three tasks, and then fine-tune on each task separately.</p>
-      <section class="video-task" aria-labelledby="object-classification-title">
-        <div class="task-intro">
-          <h3 class="title is-4" id="object-classification-title">Object classification</h3>
-          <p>The robot sorts two categories of objects into separate baskets. It picks up the fruits and places them in the large basket, then picks up the colored blocks and places them in the small basket.</p>
-        </div>
-        <div class="demo-grid">
-          <figure class="demo-video" id="object-classification-1">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Object classification, rollout 1"></video>
-          </figure>
-          <figure class="demo-video" id="object-classification-2">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Object classification, rollout 2"></video>
-          </figure>
-          <figure class="demo-video" id="object-classification-3">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Object classification, rollout 3"></video>
-          </figure>
-          <figure class="demo-video" id="object-classification-4">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Object classification, rollout 4"></video>
-          </figure>
-        </div>
-      </section>
-      <section class="video-task" aria-labelledby="block-tower-building-title">
-        <div class="task-intro">
-          <h3 class="title is-4" id="block-tower-building-title">Block tower building</h3>
-          <p>Starting with three blocks on the table, the robot picks up the right block and stacks it on the middle block. It then picks up the left block and places it on top of the right block to complete a stable three-block tower.</p>
-        </div>
-        <div class="demo-grid">
-          <figure class="demo-video" id="block-tower-building-1">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video src="./assets/videos/block-tower-building-1.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 1"></video>
-          </figure>
-          <figure class="demo-video" id="block-tower-building-2">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video src="./assets/videos/block-tower-building-2.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 2"></video>
-          </figure>
-          <figure class="demo-video" id="block-tower-building-3">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video src="./assets/videos/block-tower-building-3.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 3"></video>
-          </figure>
-          <figure class="demo-video" id="block-tower-building-4">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video src="./assets/videos/block-tower-building-4.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 4"></video>
-          </figure>
-        </div>
-      </section>
-      <section class="video-task" aria-labelledby="fruit-packing-and-pouring-title">
-        <div class="task-intro">
-          <h3 class="title is-4" id="fruit-packing-and-pouring-title">Fruit packing and pouring</h3>
-          <p>The robot first collects the fruits and places them in a small container. It then grasps that container and pours the fruits into a larger one.</p>
-        </div>
-        <div class="demo-grid">
-          <figure class="demo-video" id="fruit-packing-and-pouring-1">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 1"></video>
-          </figure>
-          <figure class="demo-video" id="fruit-packing-and-pouring-2">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 2"></video>
-          </figure>
-          <figure class="demo-video" id="fruit-packing-and-pouring-3">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 3"></video>
-          </figure>
-          <figure class="demo-video" id="fruit-packing-and-pouring-4">
-            <div class="video-placeholder"><span>Video coming soon</span></div>
-            <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 4"></video>
-          </figure>
-        </div>
-      </section>
-    </section>
-
-    <section class="section shell" id="results" aria-labelledby="results-title">
-      <h2 class="title is-3" id="results-title">Benchmark results</h2>
-      <p class="lead">We evaluate Looped-WAM on LIBERO-Plus under seven distribution shifts and on RoboTwin 2.0 in clean and randomized scenes.</p>
-
-      <h3 class="title is-4">Simulation benchmarks</h3>
-      <div class="table-wrap" role="region" aria-label="Simulation benchmark results" tabindex="0">
-        <table>
-          <thead><tr><th scope="col">Method</th><th scope="col">Parameters</th><th scope="col">LIBERO-Plus</th><th scope="col">RoboTwin 2.0</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Fast-WAM</th><td>6.0B</td><td>51.4%</td><td>91.8%</td></tr>
-            <tr class="ours"><th scope="row">Looped-WAM-Fixed</th><td>3.0B</td><td>70.24%</td><td><strong>92.8%</strong></td></tr>
-            <tr class="ours"><th scope="row">Looped-WAM-Adaptive</th><td>3.0B</td><td><strong>71.47%</strong></td><td>92.6%</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="section section-divided" id="analysis" aria-labelledby="analysis-title">
+    <!-- ================= REAL-WORLD DEMOS ================= -->
+    <section class="section" id="demos" aria-labelledby="demos-title">
       <div class="shell">
-        <h2 class="title is-3" id="analysis-title">Efficiency and recurrent depth</h2>
-        <div class="analysis-grid">
-          <div>
-            <h3 class="title is-4">Compute and latency</h3>
-            <p>RoboTwin 2.0 success rates are plotted against FLOPs and latency per action chunk. Measurements use an RTX 3090 in BF16 with 16 actions per chunk and 10 denoising steps.</p>
-            <figure class="figure">
-              <img src="./assets/efficiency.png" width="1800" height="688" loading="lazy" alt="Two plots showing RoboTwin success rates versus inference FLOPs and latency, with fixed Looped-WAM depths one through four and comparison methods.">
-            </figure>
+        <div class="section-head reveal">
+          <span class="section-index">03 / Real-World Validation</span>
+          <h2 class="section-title" id="demos-title">AgileX NERO Robot Demonstrations</h2>
+          <p class="section-subtitle">
+            We evaluate 3.0B Looped-WAM directly against 6.0B Fast-WAM on the physical AgileX NERO platform across three multi-stage manipulation tasks (21 randomized trials per task, 100 training episodes each).
+          </p>
+        </div>
+
+        <!-- Quantitative Real-World Scorecard -->
+        <div class="realworld-summary reveal" aria-label="Real-world evaluation results on AgileX NERO">
+          <div class="rw-stat rw-stat-highlight">
+            <span class="rw-task">3-Task Average</span>
+            <div class="rw-numbers">
+              <strong class="rw-ours">56%</strong>
+              <span class="rw-vs">vs. 49% Fast-WAM (6B)</span>
+            </div>
           </div>
-          <div>
-            <h3 class="title is-4">Effect of loop depth</h3>
-            <p>Success improves from one to three loops on both benchmarks. On five selected RoboTwin tasks, adaptive inference uses the fewest execution steps in eight of ten task–setting combinations.</p>
-            <figure class="figure">
-              <img src="./assets/loop-depth.png" width="1700" height="704" loading="lazy" alt="Success rates on LIBERO-Plus and RoboTwin rise between one and three loops, then decline at six loops. The model was trained with up to four loops.">
-            </figure>
+          <div class="rw-stat">
+            <span class="rw-task">Fruit Packing &amp; Pouring</span>
+            <div class="rw-numbers">
+              <strong class="rw-ours">76%</strong>
+              <span class="rw-vs">16/21 vs. 57% (12/21)</span>
+            </div>
           </div>
+          <div class="rw-stat">
+            <span class="rw-task">Block Tower Building</span>
+            <div class="rw-numbers">
+              <strong class="rw-ours">71%</strong>
+              <span class="rw-vs">15/21 vs. 62% (13/21)</span>
+            </div>
+          </div>
+          <div class="rw-stat">
+            <span class="rw-task">Object Classification</span>
+            <div class="rw-numbers">
+              <strong class="rw-ours">19%</strong>
+              <span class="rw-vs">4/21 vs. 29% (6/21)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task Tabs & Playback Toolbar -->
+        <div class="demo-toolbar reveal">
+          <div class="task-tabs" role="tablist" aria-label="Real-world manipulation tasks">
+            <button class="task-tab is-active" role="tab" aria-selected="true" data-task-filter="all" type="button">
+              All Tasks
+            </button>
+            <button class="task-tab" role="tab" aria-selected="false" data-task-filter="block-tower-building" type="button">
+              <span class="live-dot" aria-hidden="true"></span>
+              Block Tower Building
+              <span class="tab-count">4 Live</span>
+            </button>
+            <button class="task-tab" role="tab" aria-selected="false" data-task-filter="fruit-packing-and-pouring" type="button">
+              Fruit Packing &amp; Pouring
+              <span class="tab-count">76% SR</span>
+            </button>
+            <button class="task-tab" role="tab" aria-selected="false" data-task-filter="object-classification" type="button">
+              Object Classification
+              <span class="tab-count">19% SR</span>
+            </button>
+          </div>
+
+          <div class="playback-controls" aria-label="Video playback controls">
+            <span class="control-label">Speed</span>
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button class="speed-btn" type="button" data-speed="1">1×</button>
+              <button class="speed-btn" type="button" data-speed="2">2×</button>
+              <button class="speed-btn is-active" type="button" data-speed="4">4×</button>
+              <button class="speed-btn" type="button" data-speed="6">6×</button>
+            </div>
+            <button class="play-toggle" id="toggle-all-videos" type="button" aria-pressed="false">
+              <span id="toggle-all-label">Pause all</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Task Panels -->
+        <div class="video-tasks">
+          <section class="video-task is-visible" data-task-panel="block-tower-building" aria-labelledby="block-tower-building-title">
+            <div class="task-header">
+              <div>
+                <div class="task-title-row">
+                  <h3 id="block-tower-building-title">Block Tower Building</h3>
+                  <span class="task-status status-live" id="live-speed-status">4× Sped-up Autonomous Rollouts</span>
+                </div>
+                <p>Starting with three blocks on the table, the robot picks up the right block and stacks it on the middle block, then picks up the left block and places it on top to complete a stable three-block tower.</p>
+              </div>
+              <div class="task-score-pill">
+                <span>Looped-WAM</span>
+                <strong>71% (15/21)</strong>
+              </div>
+            </div>
+            <div class="demo-grid">
+              <figure class="demo-video" id="block-tower-building-1">
+                <div class="video-badge-bar">
+                  <span class="rollout-tag">Rollout 01</span>
+                  <span class="speed-tag">4×</span>
+                </div>
+                <div class="video-placeholder"><span>Video coming soon</span></div>
+                <video src="./assets/videos/block-tower-building-1.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 1"></video>
+              </figure>
+              <figure class="demo-video" id="block-tower-building-2">
+                <div class="video-badge-bar">
+                  <span class="rollout-tag">Rollout 02</span>
+                  <span class="speed-tag">4×</span>
+                </div>
+                <div class="video-placeholder"><span>Video coming soon</span></div>
+                <video src="./assets/videos/block-tower-building-2.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 2"></video>
+              </figure>
+              <figure class="demo-video" id="block-tower-building-3">
+                <div class="video-badge-bar">
+                  <span class="rollout-tag">Rollout 03</span>
+                  <span class="speed-tag">4×</span>
+                </div>
+                <div class="video-placeholder"><span>Video coming soon</span></div>
+                <video src="./assets/videos/block-tower-building-3.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 3"></video>
+              </figure>
+              <figure class="demo-video" id="block-tower-building-4">
+                <div class="video-badge-bar">
+                  <span class="rollout-tag">Rollout 04</span>
+                  <span class="speed-tag">4×</span>
+                </div>
+                <div class="video-placeholder"><span>Video coming soon</span></div>
+                <video src="./assets/videos/block-tower-building-4.mp4" width="640" height="480" autoplay muted loop playsinline controls data-playback-rate="4" aria-label="Block tower building, rollout 4"></video>
+              </figure>
+            </div>
+          </section>
+
+          <section class="video-task is-visible" data-task-panel="fruit-packing-and-pouring" aria-labelledby="fruit-packing-and-pouring-title">
+            <div class="task-header">
+              <div>
+                <div class="task-title-row">
+                  <h3 id="fruit-packing-and-pouring-title">Fruit Packing and Pouring</h3>
+                  <span class="task-status status-soon">Rollout Videos Uploading</span>
+                </div>
+                <p>The robot first collects the fruits and places them into a small container, then grasps that container and pours the fruits into a larger tray under randomized object and container placements.</p>
+              </div>
+              <div class="task-score-pill">
+                <span>Looped-WAM</span>
+                <strong>76% (16/21)</strong>
+              </div>
+            </div>
+            <div class="demo-grid">
+              <figure class="demo-video" id="fruit-packing-and-pouring-1">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 01</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 1"></video>
+              </figure>
+              <figure class="demo-video" id="fruit-packing-and-pouring-2">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 02</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 2"></video>
+              </figure>
+              <figure class="demo-video" id="fruit-packing-and-pouring-3">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 03</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 3"></video>
+              </figure>
+              <figure class="demo-video" id="fruit-packing-and-pouring-4">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 04</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Fruit packing and pouring, rollout 4"></video>
+              </figure>
+            </div>
+          </section>
+
+          <section class="video-task is-visible" data-task-panel="object-classification" aria-labelledby="object-classification-title">
+            <div class="task-header">
+              <div>
+                <div class="task-title-row">
+                  <h3 id="object-classification-title">Object Classification</h3>
+                  <span class="task-status status-soon">Rollout Videos Uploading</span>
+                </div>
+                <p>The robot sorts two categories of objects into separate baskets: picking up fruits into the large basket, then picking up colored blocks into the small basket with alternating basket placements.</p>
+              </div>
+              <div class="task-score-pill">
+                <span>Looped-WAM</span>
+                <strong>19% (4/21)</strong>
+              </div>
+            </div>
+            <div class="demo-grid">
+              <figure class="demo-video" id="object-classification-1">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 01</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Object classification, rollout 1"></video>
+              </figure>
+              <figure class="demo-video" id="object-classification-2">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 02</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Object classification, rollout 2"></video>
+              </figure>
+              <figure class="demo-video" id="object-classification-3">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 03</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Object classification, rollout 3"></video>
+              </figure>
+              <figure class="demo-video" id="object-classification-4">
+                <div class="video-placeholder">
+                  <span class="ph-icon" aria-hidden="true"></span>
+                  <strong>Rollout 04</strong>
+                  <span>Video coming soon</span>
+                </div>
+                <video controls playsinline preload="metadata" aria-label="Object classification, rollout 4"></video>
+              </figure>
+            </div>
+          </section>
         </div>
       </div>
     </section>
 
-    <section class="section shell" id="citation" aria-labelledby="citation-title">
-      <h2 class="title is-3" id="citation-title">Citation</h2>
-      <div class="citation-panel">
-        <div class="citation-actions">
-          <span class="citation-format">BibTeX</span>
-          <button class="button is-dark" id="copy-citation" type="button" hidden>Copy BibTeX</button>
+    <!-- ================= BENCHMARK RESULTS ================= -->
+    <section class="section section-tinted" id="results" aria-labelledby="results-title">
+      <div class="shell">
+        <div class="section-head reveal">
+          <span class="section-index">04 / Quantitative Evaluation</span>
+          <h2 class="section-title" id="results-title">Benchmark Results</h2>
+          <p class="section-subtitle">
+            Evaluated zero-shot on <strong>LIBERO-Plus</strong> across 7 distribution shifts (10,030 episodes) and on <strong>RoboTwin 2.0</strong> across 50 bimanual tasks in clean and randomized scenes (10,000 episodes) — without embodied pretraining.
+          </p>
         </div>
-        <pre class="citation" tabindex="0" aria-label="BibTeX citation"><code id="bibtex"><span class="bibtex-entry">@misc</span>{yangLoopedWAM,
-  <span class="bibtex-field">title</span> = {{Looped-WAM}: Efficient Robotic Manipulation via Looped World Action Modeling},
-  <span class="bibtex-field">author</span> = {Yang, Jingpeng and Wang, Yikun and Liu, Panjun and Zhuang, Xinyao and Xu, Weiye and Deng, Jiajun and Zhou, Wengang and Li, Houqiang},
-  <span class="bibtex-field">url</span> = {https://looped-wam.github.io/}
-}</code></pre>
+
+        <!-- Unified Interactive Chart.js Benchmarks Card (Reference Style) -->
+        <div class="bar-chart-card reveal" id="benchmark-widget">
+          <div class="bar-chart-header">
+            <div>
+              <h3 class="bar-chart-title" id="bench-chart-title">LIBERO-Plus — Average Success Rate</h3>
+              <p class="bar-chart-sub" id="bench-chart-sub">Success rate (%) across 7 distribution shifts (10,030 episodes). Use ← / → keys or hover bars to inspect.</p>
+            </div>
+            <div class="bench-tabs bench-tabs-inline" role="tablist" aria-label="Benchmark views">
+              <button class="bench-tab is-active" role="tab" aria-selected="true" data-bench-tab="libero" type="button">LIBERO-Plus</button>
+              <button class="bench-tab" role="tab" aria-selected="false" data-bench-tab="robotwin" type="button">RoboTwin 2.0</button>
+              <button class="bench-tab" role="tab" aria-selected="false" data-bench-tab="tables" type="button">Tables</button>
+            </div>
+          </div>
+
+          <!-- Chart.js Canvas Panel (shared animated canvas for LIBERO-Plus & RoboTwin 2.0) -->
+          <div class="bench-chart-panel" id="bench-chart-panel">
+            <div class="chartjs-viewport">
+              <canvas id="benchmarkChart" tabindex="0" role="application" aria-roledescription="interactive chart" aria-label="LIBERO-Plus average success rate bar chart"></canvas>
+            </div>
+
+            <div class="lumi-legend" aria-label="Chart series legend">
+              <span class="lumi-legend-item"><i class="lumi-dot dot-base"></i>Baseline</span>
+              <span class="lumi-legend-item"><i class="lumi-dot dot-fixed"></i>Ours (Fixed)</span>
+              <span class="lumi-legend-item"><i class="lumi-dot dot-adaptive"></i>Ours (Adaptive)</span>
+            </div>
+
+            <div class="shift-highlights" id="libero-shift-strip">
+              <div class="shift-pill"><span>Lighting</span><strong>95.16%</strong><small>Best overall</small></div>
+              <div class="shift-pill"><span>Sensor Noise</span><strong>89.70%</strong><small>+3.43% Adaptive</small></div>
+              <div class="shift-pill"><span>Object Layout</span><strong>77.74%</strong><small>Best overall</small></div>
+              <div class="shift-pill"><span>Camera Shift</span><strong>+6.42%</strong><small>Adaptive vs. Fixed</small></div>
+            </div>
+          </div>
+
+          <!-- Detailed Numerical Tables Panel -->
+          <div class="bench-tables-panel" id="bench-tables-panel" hidden>
+            <div class="tables-stack">
+              <div class="table-card" role="region" aria-label="Core benchmark summary" tabindex="0">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Method</th>
+                      <th scope="col">Params</th>
+                      <th scope="col">Peak VRAM</th>
+                      <th scope="col">LIBERO-Plus ↑</th>
+                      <th scope="col">RoboTwin 2.0 ↑</th>
+                      <th scope="col">Avg. Loops</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Fast-WAM <span class="row-tag">Dense Baseline</span></th>
+                      <td>6.0B</td>
+                      <td>12.25 GiB</td>
+                      <td>51.4%</td>
+                      <td>91.8%</td>
+                      <td>—</td>
+                    </tr>
+                    <tr class="row-ours">
+                      <th scope="row">Looped-WAM-Fixed <span class="row-tag tag-cobalt">Ours</span></th>
+                      <td><strong>3.0B</strong> <span class="inline-delta">−50%</span></td>
+                      <td><strong>6.66 GiB</strong></td>
+                      <td>70.24%</td>
+                      <td><strong>92.8%</strong></td>
+                      <td>4.00</td>
+                    </tr>
+                    <tr class="row-ours row-adaptive">
+                      <th scope="row">Looped-WAM-Adaptive <span class="row-tag tag-coral">Ours · Gate</span></th>
+                      <td><strong>3.0B</strong> <span class="inline-delta">−50%</span></td>
+                      <td><strong>6.66 GiB</strong></td>
+                      <td><strong>71.47%</strong> <span class="inline-delta delta-up">+20.1%</span></td>
+                      <td>92.6%</td>
+                      <td>2.39–2.59</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-card" role="region" aria-label="RoboTwin 2.0 full benchmark table" tabindex="0">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model (RoboTwin 2.0)</th>
+                      <th scope="col">Embodied PT</th>
+                      <th scope="col">Params (B)</th>
+                      <th scope="col">Clean ↑</th>
+                      <th scope="col">Randomized ↑</th>
+                      <th scope="col">Average ↑</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">π<sub>0</sub></th><td><span class="pt-yes">✓</span></td><td>3.3</td><td>65.9%</td><td>58.4%</td><td>62.2%</td></tr>
+                    <tr><th scope="row">π<sub>0.5</sub></th><td><span class="pt-yes">✓</span></td><td>3.3</td><td>82.7%</td><td>76.8%</td><td>79.8%</td></tr>
+                    <tr><th scope="row">GigaWorld-Policy</th><td><span class="pt-yes">✓</span></td><td>5.0</td><td>87.0%</td><td>85.0%</td><td>86.0%</td></tr>
+                    <tr><th scope="row">Motus</th><td><span class="pt-yes">✓</span></td><td>8.0</td><td>88.7%</td><td>87.0%</td><td>87.8%</td></tr>
+                    <tr><th scope="row">StarVLA-OFT</th><td><span class="pt-no">✗</span></td><td>4.0</td><td>88.2%</td><td>88.3%</td><td>88.3%</td></tr>
+                    <tr><th scope="row">X-WAM</th><td><span class="pt-yes">✓</span></td><td>6.67</td><td>89.8%</td><td>90.7%</td><td>90.25%</td></tr>
+                    <tr><th scope="row">LaWAM</th><td><span class="pt-yes">✓</span></td><td>2.56</td><td>92.64%</td><td>89.80%</td><td>91.22%</td></tr>
+                    <tr><th scope="row">4D-WAM</th><td><span class="pt-no">✗</span></td><td>6.02</td><td>91.92%</td><td>90.76%</td><td>91.34%</td></tr>
+                    <tr><th scope="row">Fast-WAM</th><td><span class="pt-no">✗</span></td><td>6.0</td><td>91.9%</td><td>91.8%</td><td>91.8%</td></tr>
+                    <tr><th scope="row">LingBot-VA</th><td><span class="pt-yes">✓</span></td><td>5.3</td><td>92.9%</td><td>91.6%</td><td>92.3%</td></tr>
+                    <tr class="row-ours">
+                      <th scope="row">Looped-WAM-Fixed (k=4) <span class="row-tag tag-cobalt">Ours</span></th>
+                      <td><span class="pt-no">✗</span></td>
+                      <td><strong>3.0</strong></td>
+                      <td>93.0%</td>
+                      <td><strong>92.5%</strong></td>
+                      <td><strong>92.8%</strong></td>
+                    </tr>
+                    <tr class="row-ours row-adaptive">
+                      <th scope="row">Looped-WAM-Adaptive <span class="row-tag tag-coral">Ours</span></th>
+                      <td><span class="pt-no">✗</span></td>
+                      <td><strong>3.0</strong></td>
+                      <td><strong>93.1%</strong></td>
+                      <td>92.0%</td>
+                      <td>92.6%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="table-footnote" id="bench-footnote">Looped-WAM reaches 71.47% avg. SR on LIBERO-Plus at 3.0B parameters without embodied pretraining (+20.07% over 6.0B Fast-WAM at 51.4%).</p>
       </div>
-      <p class="copy-status" id="copy-status" role="status"></p>
+    </section>
+
+    <!-- ================= ANALYSIS & SYSTEM ACCELERATION ================= -->
+    <section class="section" id="analysis" aria-labelledby="analysis-title">
+      <div class="shell">
+        <div class="section-head reveal">
+          <span class="section-index">05 / Efficiency &amp; Scaling Analysis</span>
+          <h2 class="section-title" id="analysis-title">Compute Frontier, Loop Depth &amp; Speedup</h2>
+          <p class="section-subtitle">
+            Weight sharing puts Looped-WAM on the Pareto frontier of accuracy, compute, and memory — while unlocking up to 9× training-free latency reduction on a single consumer GPU.
+          </p>
+        </div>
+
+        <!-- Full-width Figure Cards for crisp readability -->
+        <div class="analysis-stack">
+          <article class="analysis-panel reveal">
+            <div class="analysis-panel-head">
+              <div>
+                <h3>Compute &amp; Latency Pareto Frontier</h3>
+                <p>RoboTwin 2.0 success rates plotted against FLOPs and latency per action chunk on an RTX 3090 (BF16, 16 actions/chunk, 10 denoising steps). Peak VRAM stays nearly constant at 6.63–6.66 GiB across L1–L4.</p>
+              </div>
+            </div>
+            <figure class="figure-card figure-embedded vector-chart-card">
+              <div class="pareto-legend" id="pareto-legend" aria-label="Filter or highlight models on Pareto charts"></div>
+              <div class="chart-pair" id="pareto-charts" aria-label="Interactive RoboTwin 2.0 Pareto Frontier charts">
+                <div class="chart-box">
+                  <div class="chart-box-title">(a) Success Rate vs. Inference FLOPs</div>
+                  <svg id="chart-pareto-flops" viewBox="0 0 490 310" class="chart-svg" role="img" aria-label="Scatter plot of RoboTwin 2.0 success rate versus inference FLOPs on log scale"></svg>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-box-title">(b) Success Rate vs. Chunk Latency</div>
+                  <svg id="chart-pareto-latency" viewBox="0 0 490 310" class="chart-svg" role="img" aria-label="Scatter plot of RoboTwin 2.0 success rate versus chunk latency on log scale"></svg>
+                </div>
+              </div>
+              <div class="chart-readout" id="pareto-readout" aria-live="polite">
+                Hover or tap any model bubble above to inspect exact FLOPs, latency, parameter count, and peak VRAM.
+              </div>
+              <figcaption class="figure-caption-bar figure-caption-compact">
+                <span><strong>Figure 3.</strong> Looped-WAM (L1–L4, 3.0B) forms the upper-left Pareto frontier across both compute and latency. Bubble radius scales with parameter count.</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="analysis-panel reveal">
+            <div class="analysis-panel-head">
+              <div>
+                <h3>Effect of Recurrent Depth &amp; Physical Execution Steps</h3>
+                <p>Success rises sharply from 1 to 3 loops on both benchmarks, saturates near the trained depth of 4, and declines when extrapolated to 6 loops. On five challenging RoboTwin tasks, adaptive inference achieves the fewest physical execution steps in <strong>8 of 10</strong> task–setting combinations (e.g., Hanging Mug <code>614 → 507</code> steps, −17.4%), while LIBERO-Plus mean episode steps drop from <code>228.5</code> to <code>220.4</code>.</p>
+              </div>
+            </div>
+            <figure class="figure-card figure-embedded vector-chart-card">
+              <div class="chart-pair" id="depth-charts" aria-label="Interactive loop depth scaling charts">
+                <div class="chart-box">
+                  <div class="chart-box-title">(a) LIBERO-Plus Scaling (k = 1…6)</div>
+                  <svg id="chart-depth-libero" viewBox="0 0 490 290" class="chart-svg" role="img" aria-label="Line chart of LIBERO-Plus success rate across loop depths 1 to 6"></svg>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-box-title">(b) RoboTwin 2.0 Scaling (k = 1…6)</div>
+                  <svg id="chart-depth-robotwin" viewBox="0 0 490 290" class="chart-svg" role="img" aria-label="Line chart of RoboTwin 2.0 success rate across loop depths 1 to 6"></svg>
+                </div>
+              </div>
+              <div class="chart-readout" id="depth-readout" aria-live="polite">
+                Hover or tap any loop depth (k = 1…6) to compare LIBERO-Plus SR, RoboTwin 2.0 SR, and mean episode completion steps.
+              </div>
+              <figcaption class="figure-caption-bar figure-caption-compact">
+                <span><strong>Figure 4.</strong> Performance rises sharply from k = 1 to k = 3, plateaus at the trained limit (k = 4), and degrades under extrapolation (k = 5–6). Coral dashed line marks Looped-WAM-Adaptive (71.47%).</span>
+              </figcaption>
+            </figure>
+          </article>
+
+          <!-- Interactive Training-Free Deployment Acceleration Simulator -->
+          <article class="analysis-panel accel-panel reveal" id="accel-simulator">
+            <div class="analysis-panel-head">
+              <div>
+                <span class="explorer-kicker">Training-Free Systems Synergy · RTX 3090</span>
+                <h3>4.6× to 9.0× Real-Time Trunk Acceleration</h3>
+                <p>Select any stage below to inspect how caching, CUDA Graph replay, fused Triton kernels, and Loop-1 elasticity progressively eliminate CPU kernel-launch overhead without altering a single weight.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Live Telemetry Bar -->
+            <div class="accel-live-bar" aria-live="polite">
+              <div class="accel-kpi">
+                <span class="accel-kpi-label">Active Stage</span>
+                <strong class="accel-kpi-val" id="accel-stage-name">+ Fused Triton Kernels (L4)</strong>
+              </div>
+              <div class="accel-kpi">
+                <span class="accel-kpi-label">Chunk Latency</span>
+                <strong class="accel-kpi-val accent-clay" id="accel-latency">96.53 ms</strong>
+              </div>
+              <div class="accel-kpi">
+                <span class="accel-kpi-label">Cumulative Speedup</span>
+                <strong class="accel-kpi-val" id="accel-speedup">4.60×</strong>
+              </div>
+              <div class="accel-kpi">
+                <span class="accel-kpi-label">Chunk Control Rate</span>
+                <strong class="accel-kpi-val" id="accel-hz">10.4 Hz</strong>
+              </div>
+            </div>
+
+            <!-- Live Latency Reduction Progress Meter -->
+            <div class="accel-meter-box">
+              <div class="accel-meter-labels">
+                <span>Relative Trunk Latency (vs. 444.92 ms Eager Baseline)</span>
+                <span class="accel-saved-text" id="accel-saved">−348.39 ms saved (−78.3%)</span>
+              </div>
+              <div class="accel-meter-track">
+                <div class="accel-meter-fill" id="accel-meter-fill" style="width: 21.7%;"></div>
+              </div>
+              <p class="accel-stage-insight" id="accel-insight">Fused Triton kernels cut memory bandwidth traffic on top of CUDA Graph replay, delivering 4.60× faster 4-loop inference with identical outputs.</p>
+            </div>
+
+            <!-- Clickable Interactive Stage List -->
+            <div class="waterfall-list" role="listbox" aria-label="Progressive latency optimization stages">
+              <button type="button" class="wf-row wf-btn" role="option" aria-selected="false" data-accel-idx="0">
+                <div class="wf-label">
+                  <strong>1. Baseline Trunk (L4)</strong>
+                  <span>Standard eager execution</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar wf-base" style="width: 100%;"></div>
+                </div>
+                <div class="wf-val"><strong>444.92 ms</strong><span class="wf-mult">1.00×</span></div>
+              </button>
+
+              <button type="button" class="wf-row wf-btn" role="option" aria-selected="false" data-accel-idx="1">
+                <div class="wf-label">
+                  <strong>2. + Cross-Loop &amp; Denoise Cache</strong>
+                  <span>Reuse text embeddings &amp; attention K/V</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar wf-step1" style="width: 88.3%;"></div>
+                </div>
+                <div class="wf-val"><strong>392.85 ms</strong><span class="wf-mult">1.13×</span></div>
+              </button>
+
+              <button type="button" class="wf-row wf-btn" role="option" aria-selected="false" data-accel-idx="2">
+                <div class="wf-label">
+                  <strong>3. + CUDA Graph Replay</strong>
+                  <span>Eliminates CPU kernel-launch overhead across loops</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar wf-step2" style="width: 24.5%;"></div>
+                </div>
+                <div class="wf-val"><strong>108.91 ms</strong><span class="wf-mult">4.09×</span></div>
+              </button>
+
+              <button type="button" class="wf-row wf-btn is-selected" role="option" aria-selected="true" data-accel-idx="3">
+                <div class="wf-label">
+                  <strong>4. + Fused Triton Kernels (L4)</strong>
+                  <span>Lower memory traffic, zero weight changes</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar wf-step3" style="width: 21.7%;"></div>
+                </div>
+                <div class="wf-val"><strong>96.53 ms</strong><span class="wf-mult">4.60×</span></div>
+              </button>
+
+              <button type="button" class="wf-row wf-btn" role="option" aria-selected="false" data-accel-idx="4">
+                <div class="wf-label">
+                  <strong>5. + Loop-1 Elasticity (L1)</strong>
+                  <span>High-frequency chunk control on a single RTX 3090</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar wf-step4" style="width: 11.1%;"></div>
+                </div>
+                <div class="wf-val"><strong>49.44 ms</strong><span class="wf-mult">9.00×</span></div>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CITATION ================= -->
+    <section class="section section-tinted" id="citation" aria-labelledby="citation-title">
+      <div class="shell citation-shell">
+        <div class="section-head reveal">
+          <span class="section-index">06 / Citation</span>
+          <h2 class="section-title" id="citation-title">BibTeX</h2>
+          <p class="section-subtitle">If you find Looped-WAM useful for your research, please consider citing our work.</p>
+        </div>
+
+        <div class="citation-panel reveal">
+          <div class="citation-bar">
+            <div class="citation-bar-left">
+              <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="citation-format">looped_wam.bib</span>
+            </div>
+            <button class="copy-btn" id="copy-citation" type="button" hidden>
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/>
+                <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+              </svg>
+              <span id="copy-label">Copy BibTeX</span>
+            </button>
+          </div>
+          <pre class="citation" tabindex="0" aria-label="BibTeX citation"><code id="bibtex"><span class="bibtex-entry">@misc</span>{yang2026loopedwam,
+  <span class="bibtex-field">title</span>         = {{Looped-WAM}: Efficient Robotic Manipulation via Looped World Action Modeling},
+  <span class="bibtex-field">author</span>        = {Yang, Jingpeng and Wang, Yikun and Liu, Panjun and Zhuang, Xinyao and Xu, Weiye and Deng, Jiajun and Zhou, Wengang and Li, Houqiang},
+  <span class="bibtex-field">year</span>          = {2026},
+  <span class="bibtex-field">eprint</span>        = {2611.36219},
+  <span class="bibtex-field">archivePrefix</span> = {arXiv},
+  <span class="bibtex-field">primaryClass</span>  = {cs.RO},
+  <span class="bibtex-field">url</span>           = {https://arxiv.org/abs/2611.36219}
+}</code></pre>
+        </div>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 
-  <!-- Page template adapted from Nerfies (https://nerfies.github.io/) under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Layout reference: RDT-1B (https://rdt-robotics.github.io/rdt-robotics/). -->
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <strong>Looped-WAM</strong>
+        <span>University of Science and Technology of China</span>
+      </div>
+      <div class="footer-links">
+        <a href="./assets/looped-wam.pdf">Paper</a>
+        <a href="https://arxiv.org/abs/2611.36219" target="_blank" rel="noopener noreferrer">arXiv</a>
+        <a href="https://github.com/Looped-WAM/Looped-WAM" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://huggingface.co/flyflying/Looped-WAM" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+      <p class="footer-credit">
+        Academic project page inspired by <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>).
+      </p>
+    </div>
+  </footer>
+
+  <!-- Floating Interactive Chart Tooltip -->
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Lightbox Modal for Figures -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded figure viewer" hidden>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close figure viewer">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption"></p>
+    </div>
+  </div>
 </body>
 </html>
