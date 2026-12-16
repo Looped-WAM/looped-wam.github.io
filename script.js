@@ -61,7 +61,7 @@
   const liveVideos = Array.from(document.querySelectorAll("video[src]"));
   const speedTags = Array.from(document.querySelectorAll(".demo-video .speed-tag"));
   const speedButtons = Array.from(document.querySelectorAll(".speed-btn[data-speed]"));
-  const liveSpeedStatus = document.querySelector("#live-speed-status");
+  const liveSpeedStatuses = Array.from(document.querySelectorAll(".task-status.status-live"));
   const toggleAllBtn = document.querySelector("#toggle-all-videos");
   const toggleAllLabel = document.querySelector("#toggle-all-label");
 
@@ -73,8 +73,8 @@
     for (const tag of speedTags) {
       tag.textContent = `${rate}×`;
     }
-    if (liveSpeedStatus) {
-      liveSpeedStatus.textContent =
+    for (const status of liveSpeedStatuses) {
+      status.textContent =
         rate === 1 ? "1× Real-Time Autonomous Rollouts" : `${rate}× Sped-up Autonomous Rollouts`;
     }
     for (const btn of speedButtons) {
