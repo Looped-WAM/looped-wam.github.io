@@ -2304,6 +2304,11 @@ a.resource-btn:hover {
   display: block;
 }
 
+.task-tab[hidden],
+.video-task[hidden] {
+  display: none !important;
+}
+
 .task-header {
   display: flex;
   flex-wrap: wrap;
